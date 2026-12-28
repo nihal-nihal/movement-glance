@@ -72,13 +72,13 @@ function account(i,offset=0){
   c.restore();text('⌃',210,697,16,muted);
 }
 document.body.style.background='#f4f4f4';
-let p=0,f=1,positions=stocks.map((_,i)=>i);
+let p=0,f=1,offset=0;
 stage(dt=>{
   f=mix(f,1,1-exp(-8*dt));
   box(0,0,380,760,0,'#f4f4f4');
   text('Today',190,44,15);
   const a=p%8,b=(p+1)%8;
-  c.save();c.globalAlpha=f;c.translate(0,14*(1-f));
+  c.save();c.globalAlpha=.5+.5*f;c.translate(0,14*(1-f));
   label(stocks[a],18,102,26,'#191919',700);
   label('moved',18,140,24,'#888');label('+'+(4.65+p*1.73).toFixed(2)+'%',102,140,24,'#278955',650);
   label('while',231,140,24,'#888');label(stocks[b],18,180,26,'#191919',700);
@@ -87,9 +87,7 @@ stage(dt=>{
   c.restore();
   ['1D','1W','1M','3M','1Y','All'].forEach((s,i)=>pill(14+61*i,298,48,36,s,p===i?'white':'#f4f4f4','#222'));
   c.save();box(0,350,380,410,0,'#f4f4f4');c.clip();
-  stocks.forEach((_,i)=>{
-    positions[i]=mix(positions[i],wrap(i-p,8),1-exp(-dt*9));
-    stock(i,390+positions[i]*66,true,p);
-  });
+  offset=mix(offset,p,1-exp(-dt*10));
+  for(let i=floor(offset)-1;i<=floor(offset)+7;i++)stock(wrap(i,8),390+(i-offset)*66,true,p);
   c.restore();
 },(type,x)=>{if(type==='start'||type==='move'){const n=clamp(floor(x/63),0,5);if(n!==p){p=n;f=0}}});
